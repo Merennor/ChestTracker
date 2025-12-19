@@ -11,7 +11,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.phys.Vec3;
@@ -33,7 +33,6 @@ import red.jackf.chesttracker.impl.util.GuiUtil;
 import red.jackf.chesttracker.impl.util.ItemStacks;
 import red.jackf.chesttracker.impl.util.Misc;
 
-import java.awt.*;
 import java.util.*;
 import java.util.List;
 import java.util.function.Predicate;
@@ -72,7 +71,7 @@ public class ChestTrackerScreen extends Screen {
     @Nullable
     private ResizeWidget resize = null;
     private VerticalScrollWidget scroll;
-    private ResourceLocation currentMemoryKey;
+    private Identifier currentMemoryKey;
     private List<ItemStack> items = Collections.emptyList();
 
     public ChestTrackerScreen(@Nullable Screen parent) {
@@ -236,7 +235,7 @@ public class ChestTrackerScreen extends Screen {
                 .sorted(Misc.bringToFront(bank.getMetadata()
                         .getVisualSettings()
                         .getKeyOrder())).toList();
-        Map<ResourceLocation, ItemButton> buttons = new HashMap<>();
+        Map<Identifier, ItemButton> buttons = new HashMap<>();
 
         for (int index = 0; index < todo.size(); index++) {
             var resloc = todo.get(index);

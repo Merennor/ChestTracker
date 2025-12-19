@@ -1,13 +1,11 @@
 package red.jackf.chesttracker.impl.gui.screen;
 
-import com.google.common.collect.LinkedListMultimap;
+import com.google.common.collect.LinkedListMultimap; 
 import com.google.common.collect.Multimap;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.*;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
@@ -237,12 +235,14 @@ public class EditMemoryBankScreen extends BaseUtilScreen {
         if (isCurrentLoaded) setupManagementSettings();
         setupSearchSettings();
 
-        addSetting(new StringWidget(getSettingsX(0),
-                                    getSettingsY(0),
-                                    getSettingsWidth(1),
-                                    BUTTON_HEIGHT,
-                                    literal("^_^").withStyle(ChatFormatting.BOLD),
-                                    font).setColor(0x4040FF), SettingsTab.EMPTY);
+        addSetting(new StringWidget(
+                getSettingsX(0),
+                getSettingsY(0),
+                getSettingsWidth(1),
+                BUTTON_HEIGHT,
+                // Apply the color (0x4040FF) directly to the text style
+                literal("^_^").withStyle(style -> style.withBold(true).withColor(0x4040FF)), 
+                font), SettingsTab.EMPTY);
 
         setSettingsTab(SettingsTab.FILTERING);
     }
@@ -252,12 +252,14 @@ public class EditMemoryBankScreen extends BaseUtilScreen {
     ///////////////////
 
     private void setupCompatibilitySettings() {
-        addSetting(CycleButton.<CompatibilitySettings.NameFilterMode>builder(mode -> mode.label)
+        addSetting(CycleButton.<CompatibilitySettings.NameFilterMode>builder(
+                        mode -> mode.label,
+                        this.memoryBank.metadata().getCompatibilitySettings().nameFilterMode
+                )
                 .withTooltip(mode -> Tooltip.create(translatable("chesttracker.gui.editMemoryBank.compatibility.nameFilterMode.tooltip")
                         .append(CommonComponents.NEW_LINE).append(CommonComponents.NEW_LINE)
                         .append(mode.tooltip)))
                 .withValues(CompatibilitySettings.NameFilterMode.values())
-                .withInitialValue(this.memoryBank.metadata().getCompatibilitySettings().nameFilterMode)
                 .create(getSettingsX(0),
                         getSettingsY(0),
                         getSettingsWidth(2),
@@ -266,10 +268,12 @@ public class EditMemoryBankScreen extends BaseUtilScreen {
                         (cycleButton, newValue) -> this.memoryBank.metadata().getCompatibilitySettings().nameFilterMode = newValue
                 ), SettingsTab.COMPATIBILITY);
 
-        addSetting(CycleButton.<NameRenderMode>builder(mode -> mode.label)
+        addSetting(CycleButton.<NameRenderMode>builder(
+                        mode -> mode.label,
+                        () -> this.memoryBank.metadata().getCompatibilitySettings().nameRenderMode
+                )
                 .withTooltip(mode -> Tooltip.create(mode.tooltip))
                 .withValues(NameRenderMode.values())
-                .withInitialValue(this.memoryBank.metadata().getCompatibilitySettings().nameRenderMode)
                 .create(getSettingsX(0),
                         getSettingsY(1),
                         getSettingsWidth(2),
@@ -306,23 +310,24 @@ public class EditMemoryBankScreen extends BaseUtilScreen {
                                 .getFilteringSettings().onlyRememberNamed = newValue
                 ), SettingsTab.FILTERING);
 
-        addSetting(CycleButton.<FilteringSettings.RememberedContainers>builder(remembered -> remembered.label)
-                              .displayOnlyValue()
-                              .withTooltip(remembered -> Tooltip.create(remembered.tooltip))
-                              .withValues(FilteringSettings.RememberedContainers.values())
-                              .withInitialValue(this.memoryBank.metadata().getFilteringSettings().rememberedContainers)
-                              .create(getSettingsX(1),
-                                      getSettingsY(1),
-                                      getSettingsWidth(1),
-                                      BUTTON_HEIGHT,
-                                      CommonComponents.EMPTY,
-                                      (cycleButton, remembered) -> this.memoryBank.metadata()
-                                                                                  .getFilteringSettings().rememberedContainers = remembered
-                              ), SettingsTab.FILTERING);
+        addSetting(CycleButton.<FilteringSettings.RememberedContainers>builder(
+                        remembered -> remembered.label,
+                        () -> this.memoryBank.metadata().getFilteringSettings().rememberedContainers
+                )
+                .displayOnlyValue()
+                .withTooltip(remembered -> Tooltip.create(remembered.tooltip))
+                .withValues(FilteringSettings.RememberedContainers.values())
+                .create(getSettingsX(1),
+                        getSettingsY(1),
+                        getSettingsWidth(1),
+                        BUTTON_HEIGHT,
+                        CommonComponents.EMPTY,
+                        (cycleButton, remembered) -> this.memoryBank.metadata()
+                                .getFilteringSettings().rememberedContainers = remembered
+                ), SettingsTab.FILTERING);
 
-        addSetting(CycleButton.<FilteringSettings.AutoAddPlacedBlocks>builder(remembered -> remembered.label)
+        addSetting(CycleButton.<FilteringSettings.AutoAddPlacedBlocks>builder(remembered -> remembered.label, () -> this.memoryBank.metadata().getFilteringSettings().autoAddPlacedBlocks)
                               .withValues(FilteringSettings.AutoAddPlacedBlocks.values())
-                              .withInitialValue(this.memoryBank.metadata().getFilteringSettings().autoAddPlacedBlocks)
                               .create(getSettingsX(0),
                                       getSettingsY(2),
                                       getSettingsWidth(2),
@@ -360,9 +365,8 @@ public class EditMemoryBankScreen extends BaseUtilScreen {
                                                                                 .getIntegritySettings().preserveNamed = newValue
                               ), SettingsTab.INTEGRITY);
 
-        addSetting(CycleButton.<IntegritySettings.LifetimeCountMode>builder(mode -> mode.label)
+        addSetting(CycleButton.<IntegritySettings.LifetimeCountMode>builder(mode -> mode.label, () -> this.memoryBank.metadata().getIntegritySettings().lifetimeCountMode)
                               .withValues(IntegritySettings.LifetimeCountMode.values())
-                              .withInitialValue(this.memoryBank.metadata().getIntegritySettings().lifetimeCountMode)
                               .displayOnlyValue()
                               .create(getSettingsX(1),
                                       getSettingsY(0),
@@ -563,10 +567,9 @@ public class EditMemoryBankScreen extends BaseUtilScreen {
             }
         }, SettingsTab.SEARCH);
 
-        addSetting(CycleButton.<StackMergeMode>builder(mode -> mode.label)
+        addSetting(CycleButton.<StackMergeMode>builder(mode -> mode.label, () -> this.memoryBank.metadata().getSearchSettings().stackMergeMode)
                 .withValues(StackMergeMode.values())
                 .withTooltip(ignored -> Tooltip.create(translatable("chesttracker.gui.editMemoryBank.search.stackMergeMode.tooltip")))
-                .withInitialValue(this.memoryBank.metadata().getSearchSettings().stackMergeMode)
                 .create(getSettingsX(0),
                         getSettingsY(2),
                         getSettingsWidth(2),
@@ -682,7 +685,7 @@ public class EditMemoryBankScreen extends BaseUtilScreen {
     }
 
     @FunctionalInterface
-    private interface RenderableThingGetter<T extends GuiEventListener & Renderable & NarratableEntry> {
+    private interface RenderableThingGetter<T extends AbstractWidget> {
         T get(int x, int y, int width, int height);
     }
 

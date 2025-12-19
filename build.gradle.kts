@@ -9,7 +9,7 @@ import red.jackf.UpdateDependenciesTask
 
 plugins {
     id("maven-publish")
-    id("fabric-loom") version "1.11-SNAPSHOT"
+    id("fabric-loom") version "1.14-SNAPSHOT"
     id("com.github.breadmoirai.github-release") version "2.5.2"
     id("org.ajoberstar.grgit") version "5.3.0"
     id("me.modmuss50.mod-publish-plugin") version "0.8.3"
@@ -101,31 +101,6 @@ repositories {
         }
     }
 
-    // JackFredLib
-    maven {
-        name = "JackFredLib-GitHub"
-        url = uri("https://maven.pkg.github.com/ponuing/JackFredLib")
-        credentials {
-            username = System.getenv("GITHUB_ACTOR")
-            password = System.getenv("GITHUB_TOKEN")
-        }
-        content {
-            includeGroupAndSubgroups("red.jackf")
-        }
-    }
-
-    // Where Is It
-    maven {
-        name = "WhereIsIt-GitHub"
-        url = uri("https://maven.pkg.github.com/ponuing/WhereIsIt")
-        credentials {
-            username = System.getenv("GITHUB_ACTOR")
-            password = System.getenv("GITHUB_TOKEN")
-        }
-        content {
-            includeGroup("red.jackf")
-        }
-    }
     // Shulker Box Tooltip
     maven {
         name = "MisterPeModder"
@@ -151,6 +126,9 @@ repositories {
             includeGroupAndSubgroups("lol.bai")
             includeGroupAndSubgroups("mcp.mobius.waila")
         }
+    } 
+    flatDir {
+        dir("libs")
     }
 }
 
@@ -188,8 +166,18 @@ dependencies {
     modImplementation("net.fabricmc.fabric-api:fabric-api:${properties["fabric-api_version"]}")
 
     // Where is it
-    modImplementation("red.jackf:whereisit:${properties["where-is-it_version"]}")
-    include("red.jackf:whereisit:${properties["where-is-it_version"]}")
+    modImplementation(mapOf("name" to "whereisit-2.6.8+1.21.11+dev-86811ad"))
+    include(mapOf("name" to "whereisit-2.6.8+1.21.11+dev-86811ad"))
+
+    modImplementation(mapOf("name" to "jackfredlib-0.10.6+1.21.11+dev-9b08a56"))
+    include(mapOf("name" to "jackfredlib-0.10.6+1.21.11+dev-9b08a56"))
+    modImplementation(mapOf("name" to "jackfredlib-base-1.4.1+1.21.9"))
+    modImplementation(mapOf("name" to "jackfredlib-colour-1.1.1+1.21.9"))
+    modImplementation(mapOf("name" to "jackfredlib-extracommandsourcedata-1.1.1+1.21.9"))
+    modImplementation(mapOf("name" to "jackfredlib-gps-1.0.7+1.21.9"))
+    modImplementation(mapOf("name" to "jackfredlib-lying-0.5.9+1.21.9"))
+    modImplementation(mapOf("name" to "jackfredlib-toasts-1.1.1+1.21.9"))
+
 
     // Config
     modImplementation("dev.isxander:yet-another-config-lib:${properties["yacl_version"]}") {
@@ -235,9 +223,12 @@ dependencies {
     modLocalRuntime("maven.modrinth:jade:${properties["jade_version"]}")
 
     // Litematica
-    //modCompileOnly("maven.modrinth:litematica:${properties["litematica_version"]}")
-    //modCompileOnly("maven.modrinth:malilib:${properties["malilib_version"]}")
-    modCompileOnly(fileTree("libs"))
+    modCompileOnly("maven.modrinth:litematica:${properties["litematica_version"]}")
+    modCompileOnly("maven.modrinth:malilib:${properties["malilib_version"]}")
+     
+    //modImplementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
+    //include(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
+    //modLocalRuntime(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
     //modLocalRuntime("maven.modrinth:litematica:${properties["litematica_version"]}")
     //modLocalRuntime("maven.modrinth:malilib:${properties["malilib_version"]}")

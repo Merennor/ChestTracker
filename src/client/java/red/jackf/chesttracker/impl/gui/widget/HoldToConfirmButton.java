@@ -43,36 +43,36 @@ public class HoldToConfirmButton extends AbstractButton {
         return 1f + 0.2f * (progress / holdToActivateTime);
     }
 
-    @Override
-    protected void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.renderWidget(graphics, mouseX, mouseY, partialTick);
-        if (progress > 0f) {
-            graphics.fill(getX() + 1,
-                    getY() + 1,
-                    (int) (getX() + (progress / holdToActivateTime) * (width - 2)),
-                    getY() + getHeight() - 1,
-                    HoldToConfirmActionController.Widget.PROGRESS_COLOUR);
+@Override
+protected void renderContents(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    // 1. Logic for updating progress (usually better in an 'unticked' or 'tick' method, 
+    // but often placed here in UI for simplicity)
+    if (!held.isEmpty()) {
+        progress = Math.min(holdToActivateTime, progress + partialTick);
+        if (progress >= holdToActivateTime) {
+            this.onPress(new InputWithModifiers() {
+                @Override public int input() { return -1; }
+                @Override public int modifiers() { return 0; }
+            });
+            progress = 0f;
+            progressTicks = 0;
         }
-        if (!held.isEmpty()) {
-            progress = Math.min(holdToActivateTime, progress + partialTick);
-            if (progress >= holdToActivateTime) {
-                // Call onPress with a dummy InputWithModifiers
-                this.onPress(new InputWithModifiers() {
-                    @Override
-                    public int input() { return -1; }
-                    @Override
-                    public int modifiers() { return 0; }
-                });
-                progress = 0f;
-                progressTicks = 0;
-            }
-            int newProgressTicks = (int) (progress * PROGRESS_TICKS / holdToActivateTime);
-            if (newProgressTicks > progressTicks) playDownSound(getPitch());
-            progressTicks = newProgressTicks;
-        } else {
-            progress = Math.max(0, progress - HoldToConfirmActionController.Widget.REGRESSION_MULTIPLIER * partialTick);
-        }
+        int newProgressTicks = (int) (progress * PROGRESS_TICKS / holdToActivateTime);
+        if (newProgressTicks > progressTicks) playDownSound(getPitch());
+        progressTicks = newProgressTicks;
+    } else {
+        progress = Math.max(0, progress - HoldToConfirmActionController.Widget.REGRESSION_MULTIPLIER * partialTick);
     }
+
+    // 2. Custom Drawing (The Progress Bar)
+    if (progress > 0f) {
+        graphics.fill(getX() + 1,
+                getY() + 1,
+                (int) (getX() + (progress / holdToActivateTime) * (width - 2)),
+                getY() + getHeight() - 1,
+                HoldToConfirmActionController.Widget.PROGRESS_COLOUR);
+    }
+}
 
     @Override
     public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean isDoubleClick) {
